@@ -1,0 +1,233 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm,hyperref,booktabs}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{openquestion}[theorem]{Open Question}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Resolution of Simi\'c's Open Question on Hermite--Hadamard Refinements]{Exact Resolution of an Open Question of Simi\'c on Linear Endpoint--Midpoint Refinements of the Hermite--Hadamard Inequality}
+
+\author{Autonomous Mathematical Research Report}
+\date{December 21, 2026}
+
+\begin{document}
+
+\begin{abstract}
+In \emph{Some refinements of Hermite--Hadamard inequality and an open problem} (\texttt{arXiv:1611.01905}, 2016; \emph{Kragujevac Journal of Mathematics} 42(3), 2018, pp.~349--356), Slavko Simi\'c proved that for every convex function $f$ on an interval $I$ and $a,b \in I$ with $a<b$,
+\[
+\frac{1}{b-a}\int_a^b f(t)\,dt \le \frac{1}{4}\bigl(f(a)+f(b)\bigr) + \frac{1}{2}f\!\left(\frac{a+b}{2}\right),
+\]
+and posed the open question of determining the best possible constants $(\alpha^*, \beta^*)$ with $2\alpha^*+\beta^*=1$ valid for all convex functions in $C^\infty(I)$, reporting $\alpha^* \in [0.18128, 0.25]$.
+
+We resolve this open question completely: the unique optimal constants are $\alpha^* = \frac{1}{4}$ and $\beta^* = \frac{1}{2}$, even when the function class is restricted to strictly convex real-analytic functions or strictly convex polynomials on a single fixed non-degenerate interval $[a,b]$. The proof uses the elementary one-parameter family $f_\varepsilon(t) = \sqrt{(t-m)^2+\varepsilon^2}$ ($\varepsilon>0$), where $m=(a+b)/2$. We also observe that Simi\'c's test function $g(t)=\frac{4}{35}t^{7/2}-\frac{1}{12}t^4$ belongs to $C^3([0,1])\setminus C^4([0,1])$, whereas the degree-$6$ polynomial $p_2(u)=\frac{u^2}{2}-\frac{u^4}{6}+\frac{u^6}{30}$ is $C^\infty(\mathbb{R})$ and already yields the sharper lower bound $\frac{29}{154}\approx 0.18831$. Finally, we derive a unified $C^2$ integral kernel identity that characterizes equality and weakens the $C^4$ assumption of Simi\'c's Simpson-rule theorem to $C^2$ with midpoint-nondecreasing symmetrized second derivative. The core characterization theorem and supporting lemmas are formally verified in Lean~4 with Mathlib (\texttt{v4.37.1}).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+For a convex function $f : I \to \mathbb{R}$ on an interval $I \subseteq \mathbb{R}$ and points $a,b \in I$ with $a<b$, the classical Hermite--Hadamard inequality states that
+\begin{equation}\label{eq:hh}
+f\!\left(\frac{a+b}{2}\right) \le \frac{1}{b-a}\int_a^b f(t)\,dt \le \frac{f(a)+f(b)}{2}.
+\end{equation}
+Simple linear combinations of the endpoint sum and the midpoint value provide a natural one-parameter family of refinements of~\eqref{eq:hh}. Writing $m := \frac{a+b}{2}$ and
+\[
+N_f(a,b;\alpha,\beta) := \alpha\bigl(f(a)+f(b)\bigr) + \beta f(m),
+\]
+any universal upper bound $\frac{1}{b-a}\int_a^b f(t)\,dt \le N_f(a,b;\alpha,\beta)$ over convex functions forces the normalization $2\alpha+\beta=1$.
+
+\section{Historical and Mathematical Background}
+The upper bound
+\[
+\frac{1}{b-a}\int_a^b f(t)\,dt \le \frac{1}{4}\bigl(f(a)+f(b)\bigr) + \frac{1}{2}f\!\left(\frac{a+b}{2}\right)
+\]
+is classically known as \emph{Bullen's inequality} (P.~S.~Bullen, 1978), equivalently rewritten as comparing the midpoint and trapezoidal errors. Refinements of~\eqref{eq:hh} via endpoint--midpoint combinations are closely related to numerical quadrature rules, especially the composite trapezoidal rule ($\alpha = 1/4, \beta = 1/2$) and Simpson's rule ($\alpha = 1/6, \beta = 2/3$). Slavko Simi\'c (Mathematical Institute SANU, Belgrade, Serbia) studied these exact bounds in \cite{Simic2018} (first circulated as \texttt{arXiv:1611.01905} in November 2016) and published in the \emph{Kragujevac Journal of Mathematics}.
+
+We conducted a multi-database literature audit across OpenAlex, Crossref, the arXiv API, and publisher pages:
+\begin{itemize}
+\item In OpenAlex, the 2018 journal article (\texttt{W2550254735}) has $14$ citing works through 2026, ten of which belong to a line of papers by J.~E.~N\'apoles Vald\'es and collaborators extending Hermite--Hadamard inequalities to fractional Caputo and $(h,m)$-convex settings.
+\item In Crossref, \texttt{10.5937/kgjmath1803349s} lists $8$ citing references.
+\item In \cite{SimicBM2020} (\emph{Symmetry} 12(1), 117), Simi\'c and Bin-Mohsin noted that $p_0=q_0=\frac{1}{2}$ (i.e., $\alpha=\frac{1}{4},\beta=\frac{1}{2}$) is best possible for \emph{arbitrary (non-smooth)} convex functions by exhibiting $f(t)=|t|$ on $[-a,a]$, and introduced an integral representation equivalent (under $t=1-u$) to our kernel identity for functions with convex $f''$ (their Lemmas~1--2). However, they did \emph{not} address or cite the $C^\infty$ Open Question from \cite{Simic2018} (since $|t|$ is not differentiable at~$0$).
+\item Neither Simi\'c's other follow-ups \cite{SimicBM2020b,SimicBM2021}, his 2019 \emph{Kragujevac J.\ Math.} paper on mean-value refinements, nor any other indexed work we located resolves the $C^\infty$ Open Question of \cite{Simic2018}.
+\end{itemize}
+
+\section{Original Open Problem}
+For non-affine convex $f$, the upper bound $\frac{1}{b-a}\int_a^b f(t)\,dt \le N_f(a,b;\alpha,1-2\alpha)$ is equivalent to $\alpha \ge F_f(a,b)$, where
+\[
+F_f(a,b) := \frac{\frac{1}{b-a}\int_a^b f(t)\,dt - f(m)}{f(a)+f(b)-2f(m)}.
+\]
+In Section~1 of \cite{Simic2018}, Simi\'c stated the following question verbatim:
+
+\begin{openquestion}[Simi\'c, 2016/2018]
+Find the best possible bound $N(\alpha^*,\beta^*)$ valid for all convex mappings from the class $C^\infty(I)$.
+\end{openquestion}
+
+Simi\'c noted that for $f \in C^\infty(I)$ with $f'' > 0$, $\lim_{b\to a} F_f(a,b) = \frac{1}{6}$, and reported that the convex function $g(t) = \frac{4}{35}t^{7/2} - \frac{1}{12}t^4$ on $[0,1]$ yields $\alpha \approx 0.18128 > \frac{1}{6}$, concluding that $\alpha^* \in [0.18128, 0.25]$.
+
+\section{Known Results}
+We recall the two main theorems of \cite{Simic2018}:
+\begin{enumerate}
+\item (\textbf{Simi\'c's Theorem~1}) For every convex function $f:I\to\mathbb{R}$ and $a<b$ in $I$,
+\[
+\frac{1}{b-a}\int_a^b f(t)\,dt \le N_f\!\left(a,b;\tfrac{1}{4},\tfrac{1}{2}\right).
+\]
+\item (\textbf{Simi\'c's Theorem~3}) If $f \in C^4(I)$ has $f''$ convex ($f^{(4)}\ge 0$), then $\frac{1}{b-a}\int_a^b f(t)\,dt \le N_f(a,b;\frac{1}{6},\frac{2}{3})$. If $f''$ is concave ($f^{(4)}\le 0$), the inequality reverses.
+\end{enumerate}
+
+\section{Main Contribution}
+We establish three results:
+\begin{enumerate}
+\item \textbf{Complete resolution of the Open Question (Theorem~\ref{thm:main}):} For any fixed $a<b$, a pair $(\alpha,\beta)\in\mathbb{R}^2$ satisfies $\frac{1}{b-a}\int_a^b f(t)\,dt \le N_f(a,b;\alpha,\beta)$ for all strictly convex $f \in C^\infty(\mathbb{R})$ if and only if $2\alpha+\beta=1$ and $\alpha \ge \frac{1}{4}$. Hence $(\alpha^*,\beta^*) = \bigl(\frac{1}{4},\frac{1}{2}\bigr)$ is uniquely optimal even among strictly convex real-analytic functions.
+\item \textbf{Polynomial sharpness and remark on Simi\'c's example (Proposition~\ref{prop:poly}):} The same optimal value $\alpha^* = \frac{1}{4}$ holds over strictly convex polynomials. Moreover, Simi\'c's $g(t)=\frac{4}{35}t^{7/2}-\frac{1}{12}t^4$ is $C^3([0,1])\setminus C^4([0,1])$, whereas the degree-$6$ polynomial $p_2(u)=\frac{u^2}{2}-\frac{u^4}{6}+\frac{u^6}{30}$ is $C^\infty(\mathbb{R})$ and gives $F_{p_2}(-1,1)=\frac{29}{154}\approx 0.18831169 > 0.18128$.
+\item \textbf{Unified $C^2$ kernel identity (Theorem~\ref{thm:kernel}):} Expressing $F_f(a,b)$ in terms of the symmetrized second derivative $w(u) = g''(u)+g''(-u)$ unifies Simi\'c's Theorems~1 and~3, characterizes equality, and weakens the $C^4$ hypothesis of Theorem~3 to $C^2$ with nondecreasing $w$ on $[0,1]$.
+\end{enumerate}
+
+\section{Complete Mathematical Proofs}
+
+\begin{theorem}[Complete Resolution]\label{thm:main}
+Fix real numbers $a < b$, and set $m := \frac{a+b}{2}$ and $h := \frac{b-a}{2} > 0$. For $(\alpha,\beta) \in \mathbb{R}^2$, the following are equivalent:
+\begin{enumerate}
+\item[(i)] For every $f \in C^\infty(\mathbb{R})$ that is strictly convex on $\mathbb{R}$,
+\[
+\frac{1}{b-a}\int_a^b f(t)\,dt \le \alpha\bigl(f(a)+f(b)\bigr) + \beta f(m).
+\]
+\item[(ii)] $2\alpha + \beta = 1$ and $\alpha \ge \frac{1}{4}$.
+\end{enumerate}
+Consequently, the unique best possible constants for all convex functions in $C^\infty(I)$ (on any non-degenerate interval $I$) are $\alpha^* = \frac{1}{4}$ and $\beta^* = \frac{1}{2}$.
+\end{theorem}
+
+\begin{proof}
+\emph{(ii) $\Rightarrow$ (i).} Let $f \in C^\infty(\mathbb{R})$ be strictly convex (hence convex and continuous on $[a,b]$). For any interval $[u,v]$ with $u<v$ and any $x\in[u,v]$, writing $x = \frac{v-x}{v-u}u + \frac{x-u}{v-u}v$ and applying convexity yields $f(x) \le \frac{v-x}{v-u}f(u) + \frac{x-u}{v-u}f(v)$. Integrating over $[u,v]$ gives the right-hand Hermite--Hadamard inequality $\int_u^v f(t)\,dt \le \frac{v-u}{2}(f(u)+f(v))$. Applying this separately to $[a,m]$ and $[m,b]$, summing, and dividing by $b-a$ yields
+\[
+\frac{1}{b-a}\int_a^b f(t)\,dt \le \frac{1}{4}\bigl(f(a)+f(b)\bigr) + \frac{1}{2}f(m).
+\]
+Since $\beta = 1 - 2\alpha$ and midpoint convexity gives $f(a)+f(b)-2f(m) \ge 0$,
+\[
+N_f(a,b;\alpha,\beta) - N_f\!\left(a,b;\tfrac{1}{4},\tfrac{1}{2}\right)
+= \left(\alpha - \tfrac{1}{4}\right)\bigl(f(a)+f(b)-2f(m)\bigr) \ge 0,
+\]
+establishing~(i).
+
+\emph{(i) $\Rightarrow$ (ii).} First, to force $2\alpha+\beta=1$ using strictly convex $C^\infty$ functions, test $f_c(t) := c + t^2$ ($c\in\mathbb{R}$). Since $f_c''(t) = 2 > 0$, each $f_c$ is strictly convex and $C^\infty$ on $\mathbb{R}$. Condition~(i) gives
+\[
+\frac{b^3 - a^3}{3(b-a)} + c \le \alpha(a^2+b^2) + \beta m^2 + (2\alpha+\beta)c,
+\]
+or equivalently $\bigl(1 - (2\alpha+\beta)\bigr)c \le K$ for a constant $K$ independent of $c$. Because this holds for all $c\in\mathbb{R}$, we must have $2\alpha+\beta=1$, i.e., $\beta = 1 - 2\alpha$.
+
+Next, for every $\varepsilon > 0$, define the smoothed absolute-value function
+\[
+f_\varepsilon(t) := \sqrt{(t-m)^2 + \varepsilon^2}.
+\]
+Because $(t-m)^2 + \varepsilon^2 \ge \varepsilon^2 > 0$ for all $t\in\mathbb{R}$, $f_\varepsilon$ is real-analytic (hence $C^\infty$) on $\mathbb{R}$. Differentiating twice gives
+\[
+f_\varepsilon'(t) = \frac{t-m}{\sqrt{(t-m)^2+\varepsilon^2}}, \qquad
+f_\varepsilon''(t) = \frac{\varepsilon^2}{\bigl((t-m)^2+\varepsilon^2\bigr)^{3/2}} > 0
+\]
+for all $t\in\mathbb{R}$, so $f_\varepsilon$ is strictly convex on $\mathbb{R}$. Moreover, $f_\varepsilon(t) \ge |t-m|$ pointwise, so
+\[
+\frac{1}{b-a}\int_a^b f_\varepsilon(t)\,dt
+\ge \frac{1}{b-a}\int_a^b |t-m|\,dt
+= \frac{(b-a)^2/4}{b-a} = \frac{h}{2}.
+\]
+Since $f_\varepsilon(a) = f_\varepsilon(b) = \sqrt{h^2+\varepsilon^2}$ and $f_\varepsilon(m) = \varepsilon$, condition~(i) with $\beta = 1 - 2\alpha$ implies
+\[
+\frac{h}{2} \le 2\alpha\sqrt{h^2+\varepsilon^2} + (1-2\alpha)\varepsilon \qquad (\forall \varepsilon > 0).
+\]
+Letting $\varepsilon \to 0^+$ yields $\frac{h}{2} \le 2\alpha h$. Dividing by $2h > 0$ gives $\alpha \ge \frac{1}{4}$.
+\end{proof}
+
+\begin{proposition}[Polynomial Sharpness and Simi\'c's Test Function]\label{prop:poly}
+\leavevmode
+\begin{enumerate}
+\item[(a)] Simi\'c's function $g(t) = \frac{4}{35}t^{7/2} - \frac{1}{12}t^4$ is convex on $[0,1]$ (since $g''(t)=t^{3/2}(1-\sqrt{t})\ge 0$) and satisfies $F_g(0,1) \approx 0.18127975$, but $g \in C^3([0,1])\setminus C^4([0,1])$ because $g^{(4)}(t) = \frac{3}{4}t^{-1/2} - 2 \to +\infty$ as $t\to 0^+$.
+\item[(b)] For each integer $n \ge 0$, let $p_n$ be the unique even polynomial of degree $2n+2$ satisfying $p_n(0)=p_n'(0)=0$ and $p_n''(u)=(1-u^2)^n$. Then $p_n \in C^\infty(\mathbb{R})$ is strictly convex on $(-1,1)$ (and $p_n(u) + \frac{1}{n+1}u^2$ is strictly convex on all of $\mathbb{R}$), with
+\[
+F_{p_1}(-1,1) = \frac{9}{50} = 0.18, \qquad
+F_{p_2}(-1,1) = \frac{29}{154} \approx 0.18831169 > 0.18128,
+\]
+and $\lim_{n\to\infty} F_{p_n}(-1,1) = \frac{1}{4}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(a) follows by direct differentiation. For part~(b), direct integration of $p_2(u)=\frac{u^2}{2}-\frac{u^4}{6}+\frac{u^6}{30}$ on $[-1,1]$ yields $\int_{-1}^1 p_2(u)\,du = \frac{29}{105}$, $p_2(0)=0$, and $p_2(\pm 1)=\frac{11}{30}$, so $F_{p_2}(-1,1) = \frac{29/210}{11/15} = \frac{29}{154}$. The limit $\lim_{n\to\infty} F_{p_n}(-1,1) = \frac{1}{4}$ follows immediately from Theorem~\ref{thm:kernel} below because the normalized weights $\frac{(1-u^2)^n}{\int_0^1 (1-v^2)^n\,dv}$ concentrate arbitrarily close to $u=0$: for any $\delta \in (0,1)$,
+\[
+\frac{\int_\delta^1 (1-u)(1-u^2)^n\,du}{\int_0^1 (1-u)(1-u^2)^n\,du} \longrightarrow 0 \qquad (n\to\infty),
+\]
+so $\liminf_{n\to\infty} F_{p_n}(-1,1) \ge \frac{1-\delta}{4}$ for every $\delta \in (0,1)$.
+\end{proof}
+
+\begin{theorem}[Unified $C^2$ Kernel Identity (cf.\ {\cite[Lemmas~1--2]{SimicBM2020}})]\label{thm:kernel}
+Let $f \in C^2([a,b])$ with $a<b$, set $m=\frac{a+b}{2}$, $h=\frac{b-a}{2}$, $g(u):=f(m+hu)$ for $u\in[-1,1]$, and $w(u):=g''(u)+g''(-u)$ for $u\in[0,1]$. Then:
+\begin{align}
+f(a)+f(b)-2f(m) &= \int_0^1 (1-u)\,w(u)\,du, \label{eq:k1}\\
+\frac{1}{b-a}\int_a^b f(t)\,dt - f(m) &= \frac{1}{4}\int_0^1 (1-u)^2\,w(u)\,du, \label{eq:k2}\\
+N_f\!\left(a,b;\tfrac{1}{4},\tfrac{1}{2}\right) - \frac{1}{b-a}\int_a^b f(t)\,dt &= \frac{1}{4}\int_0^1 u(1-u)\,w(u)\,du. \label{eq:k3}
+\end{align}
+Consequently, for convex $f \in C^2([a,b])$ ($w\ge 0$):
+\begin{enumerate}
+\item[(a)] Equality holds in Simi\'c's Theorem~1 if and only if $f'' \equiv 0$ on $[a,b]$ (i.e., $f$ is affine).
+\item[(b)] If $w$ is nondecreasing on $[0,1]$ (in particular, if $f''$ is convex, with no $C^4$ assumption required), then $\frac{1}{b-a}\int_a^b f(t)\,dt \le N_f\!\left(a,b;\frac{1}{6},\frac{2}{3}\right)$.
+\item[(c)] If $w$ is nonincreasing on $[0,1]$ (in particular, if $f''$ is concave), the inequality reverses: $N_f\!\left(a,b;\frac{1}{6},\frac{2}{3}\right) \le \frac{1}{b-a}\int_a^b f(t)\,dt$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Taylor's theorem with integral remainder at $u=0$, for any $x\in[0,1]$,
+\[
+g(x) - g(0) - xg'(0) = \int_0^x (x-u)g''(u)\,du, \qquad
+g(-x) - g(0) + xg'(0) = \int_0^x (x-u)g''(-u)\,du.
+\]
+Adding these two identities yields $g(x)+g(-x)-2g(0) = \int_0^x (x-u)w(u)\,du$. Setting $x=1$ gives~\eqref{eq:k1}. Integrating over $x\in[0,1]$, dividing by $2$, and swapping the order of integration (Fubini's theorem) gives
+\[
+\frac{1}{2}\int_{-1}^1 g(x)\,dx - g(0)
+= \frac{1}{2}\int_0^1 w(u)\!\left(\int_u^1 (x-u)\,dx\right)\!du
+= \frac{1}{4}\int_0^1 (1-u)^2\,w(u)\,du,
+\]
+which is~\eqref{eq:k2}. Subtracting~\eqref{eq:k2} from $\frac{1}{4}$ times~\eqref{eq:k1} yields~\eqref{eq:k3}.
+
+Part~(a) follows immediately from~\eqref{eq:k3} since $u(1-u) > 0$ on $(0,1)$ and $w \ge 0$ is continuous. For~(b), apply Chebyshev's integral inequality on $[0,1]$ with weight $p(u)=1-u \ge 0$, decreasing $\phi(u)=1-u$, and nondecreasing $\psi(u)=w(u)$:
+\[
+\frac{1}{2}\int_0^1 (1-u)^2 w(u)\,du \le \frac{1}{3}\int_0^1 (1-u)w(u)\,du,
+\]
+so $\frac{1}{4}\int_0^1 (1-u)^2 w(u)\,du \le \frac{1}{6}\int_0^1 (1-u)w(u)\,du$. Part~(c) reverses the inequality when $w$ is nonincreasing.
+\end{proof}
+
+\section{Lean 4 Formal Verification}
+The core results—including the classical right-hand Hermite--Hadamard inequality (\texttt{hermite\_hadamard\_right}), Simi\'c's Theorem~1 (\texttt{simic\_theorem1}), the $C^\infty$ smoothness and strict convexity of $f_\varepsilon$ (\texttt{smoothAbs\_contDiff}, \texttt{smoothAbs\_strictConvexOn}), the forced normalization $2\alpha+\beta=1$ (\texttt{simic\_norm\_forced}), the sharpness bound $\alpha \ge \frac{1}{4}$ (\texttt{simic\_alpha\_ge\_quarter}), the full iff characterization (\texttt{simic\_open\_problem\_resolution}), and the degree-$6$ polynomial ratio $29/154$ (\texttt{p2\_ratio})—are formalized in \texttt{lean/SimicHermiteHadamard.lean} using Lean~4 (\texttt{v4.37.1}) and Mathlib (\texttt{v4.37.1}) with zero \texttt{sorry}s, zero \texttt{admit}s, and zero custom axioms.
+
+\section{Discussion}
+Our result shows that the optimal constant in the linear endpoint--midpoint refinement of Hermite--Hadamard does \emph{not} improve when moving from arbitrary convex functions to $C^\infty$, real-analytic, or even polynomial strictly convex functions. The geometric reason is transparent from Theorem~\ref{thm:kernel}: the ratio $F_f(a,b)$ is a weighted average of $\frac{1}{4}(1-u)$ against the nonnegative measure $(1-u)w(u)\,du$, whose supremum $\frac{1}{4}$ is attained at $u=0$ (the midpoint). Smoothness cannot prevent $f''$ from concentrating arbitrarily tightly around the midpoint.
+
+\section{Limitations}
+While Simi\'c's Open Question is genuinely documented and unaddressed in all $14$ OpenAlex citing works we inspected, we explicitly do \emph{not} claim this result as a deep breakthrough: the proof is elementary and concise once the smoothed absolute-value test family is identified. It also remains possible that a remark or note outside the indexed literature (e.g., an unindexed textbook exercise or blog post) previously noted that $|t-m|$ can be smoothed to achieve $\alpha^* = 1/4$.
+
+\section{Conclusion}
+We have completely resolved Slavko Simi\'c's Open Question from \cite{Simic2018}: the unique best possible bound $N(\alpha^*,\beta^*)$ for all convex $C^\infty$ functions is $N(\frac{1}{4},\frac{1}{2})$, even over strictly convex real-analytic functions or polynomials. Our unified $C^2$ kernel identity further explains both the sharpness of $\frac{1}{4}$ and the role of higher-order convexity in Simpson-type bounds ($\frac{1}{6}$), and our main theorem is formally verified in Lean~4 + Mathlib.
+
+\begin{thebibliography}{9}
+\bibitem{Bullen1978}
+P.~S.~Bullen, \emph{Error estimates for some elementary quadrature rules}, Univ.\ Beograd.\ Publ.\ Elektrotehn.\ Fak.\ Ser.\ Mat.\ Fiz.\ \textbf{602--633} (1978), 97--103.
+
+\bibitem{Simic2018}
+S.~Simi\'c, \emph{Some refinements of Hermite--Hadamard inequality and an open problem}, arXiv:1611.01905 (2016); Kragujevac J.\ Math.\ \textbf{42}(3) (2018), 349--356. DOI: \texttt{10.5937/kgjmath1803349s}.
+
+\bibitem{SimicBM2020}
+S.~Simi\'c and B.~Bin-Mohsin, \emph{Some improvements of the Hermite--Hadamard integral inequality}, Symmetry \textbf{12}(1) (2020), 117.
+
+\bibitem{SimicBM2020b}
+S.~Simi\'c and B.~Bin-Mohsin, \emph{Simpson's rule and Hermite--Hadamard inequality for non-convex functions}, Mathematics \textbf{8}(8) (2020), 1248.
+
+\bibitem{SimicBM2021}
+S.~Simi\'c and B.~Bin-Mohsin, \emph{Some generalizations of the Hermite--Hadamard integral inequality}, J.\ Inequal.\ Appl.\ (2021), 72.
+\end{thebibliography}
+
+\end{document}
