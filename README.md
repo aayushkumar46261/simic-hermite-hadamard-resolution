@@ -48,17 +48,9 @@ where $h := \frac{b-a}{2} > 0$. Testing $f_c(t) = c + t^2$ ($c \in \mathbb{R}$) 
 
 ```
 .
-├── START_HERE.md                       # Friendly entry point & reading order
 ├── README.md                           # Overview, theorem, prior art & commands
 ├── LICENSE                             # MIT License
 ├── CITATION.cff                        # Citation metadata
-├── docs/
-│   ├── original_problem.md             # Exact problem statement & citation audit
-│   ├── background.md                   # Calc I–III & Real Analysis prerequisites
-│   ├── proof_explanation.md            # Step-by-step walkthrough of every step
-│   ├── lean_explanation.md             # Guide to the modular Lean 4 library
-│   ├── research_process.md             # Chronological discovery & audit log
-│   └── glossary.md                     # Symbol & terminology reference
 ├── lean/
 │   ├── lean-toolchain                  # leanprover/lean4:v4.37.1
 │   ├── lakefile.toml                   # Mathlib v4.37.1 project config
@@ -78,13 +70,10 @@ where $h := \frac{b-a}{2} > 0$. Testing $f_c(t) = c + t^2$ ($c \in \mathbb{R}$) 
 │       ├── smooth_abs_convergence.svg  # f_ε(t) and F(f_ε) → 1/4
 │       └── polynomial_family.svg       # Polynomial family F(p_n) → 1/4
 ├── literature/
-│   ├── candidates.md                   # Survey of 16 underpublicized open problems
-│   └── sources/                        # Archived arXiv LaTeX sources
+│   └── sources/
+│       └── 1611.01905/                 # Original paper arXiv LaTeX source
 └── scripts/
-    ├── verify_results.py               # Reproduces all numerical values & tables
-    ├── check_citations.py              # OpenAlex forward-citation lookup
-    ├── check_followups.py              # Abstracts of Simić follow-up papers
-    └── deep_literature_audit.py        # Multi-API audit (OpenAlex/arXiv/Crossref)
+    └── verify_results.py               # Reproduces all numerical values & tables
 ```
 
 ---
