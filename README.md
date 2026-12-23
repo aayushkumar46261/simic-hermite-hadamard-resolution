@@ -4,7 +4,8 @@ A self-contained mathematical research project discovering, verifying the open s
 
 > **Slavko Simić**, *Some refinements of Hermite–Hadamard inequality and an open problem*, `arXiv:1611.01905` (2016); *Kragujevac Journal of Mathematics*, Vol. 42(3), 2018, pp. 349–356. DOI: [`10.5937/kgjmath1803349s`](https://doi.org/10.5937/kgjmath1803349s).
 
-> **Read the full paper:** **[`paper/main.pdf`](paper/main.pdf)** (typeset `amsart` LaTeX PDF) · **[`paper/PAPER.md`](paper/PAPER.md)** (GitHub-friendly Markdown) · [`paper/main.tex`](paper/main.tex) (LaTeX source) · [`paper/references.bib`](paper/references.bib) (BibTeX)
+> **Read the full paper:** **[`paper/main.pdf`](paper/main.pdf)** (typeset `amsart` LaTeX PDF) · [`paper/main.tex`](paper/main.tex) (LaTeX source) · [`paper/references.bib`](paper/references.bib) (BibTeX)  
+> **Learning guides:** [`docs/background.md`](docs/background.md) · [`docs/proof_explanation.md`](docs/proof_explanation.md) · [`docs/lean_explanation.md`](docs/lean_explanation.md) · [`docs/glossary.md`](docs/glossary.md)
 
 ![Smoothed absolute-value family and convergence of ratio to 1/4](paper/figures/smooth_abs_convergence.svg)
 
@@ -51,6 +52,11 @@ where $h := \frac{b-a}{2} > 0$. Testing $f_c(t) = c + t^2$ ($c \in \mathbb{R}$) 
 ├── README.md                           # Overview, theorem, prior art & commands
 ├── LICENSE                             # MIT License
 ├── CITATION.cff                        # Citation metadata
+├── docs/
+│   ├── background.md                   # Calc I–III & Real Analysis prerequisites
+│   ├── proof_explanation.md            # Step-by-step proof walkthrough
+│   ├── lean_explanation.md             # Guide to the Lean 4 library
+│   └── glossary.md                     # Symbol & terminology reference
 ├── lean/
 │   ├── lean-toolchain                  # leanprover/lean4:v4.37.1
 │   ├── lakefile.toml                   # Mathlib v4.37.1 project config
@@ -64,7 +70,6 @@ where $h := \frac{b-a}{2} > 0$. Testing $f_c(t) = c + t^2$ ($c \in \mathbb{R}$) 
 │   ├── main.pdf                        # Typeset LaTeX PDF (compiled with Tectonic)
 │   ├── main.tex                        # Complete LaTeX source (amsart)
 │   ├── references.bib                  # BibTeX bibliography
-│   ├── PAPER.md                        # Full readable Markdown version
 │   └── figures/
 │       ├── generate_figures.py         # Regenerates standalone SVGs
 │       ├── smooth_abs_convergence.svg  # f_ε(t) and F(f_ε) → 1/4
