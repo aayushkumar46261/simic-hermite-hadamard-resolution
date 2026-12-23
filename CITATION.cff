@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this work or its Lean 4 formalization, please cite it as below."
+title: "Exact Resolution of an Open Question of Simić on Linear Endpoint–Midpoint Refinements of the Hermite–Hadamard Inequality"
+authors:
+  - given-names: Aayush
+    family-names: Kumar
+date-released: 2026-12-22
+url: "https://github.com/aayushkumar46261/simic-hermite-hadamard-resolution"
+license: MIT
