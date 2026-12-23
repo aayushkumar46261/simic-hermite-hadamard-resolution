@@ -202,7 +202,12 @@ so $\frac{1}{4}\int_0^1 (1-u)^2 w(u)\,du \le \frac{1}{6}\int_0^1 (1-u)w(u)\,du$.
 \end{proof}
 
 \section{Lean 4 Formal Verification}
-The core results—including the classical right-hand Hermite--Hadamard inequality (\texttt{hermite\_hadamard\_right}), Simi\'c's Theorem~1 (\texttt{simic\_theorem1}), the $C^\infty$ smoothness and strict convexity of $f_\varepsilon$ (\texttt{smoothAbs\_contDiff}, \texttt{smoothAbs\_strictConvexOn}), the forced normalization $2\alpha+\beta=1$ (\texttt{simic\_norm\_forced}), the sharpness bound $\alpha \ge \frac{1}{4}$ (\texttt{simic\_alpha\_ge\_quarter}), the full iff characterization (\texttt{simic\_open\_problem\_resolution}), and the degree-$6$ polynomial ratio $29/154$ (\texttt{p2\_ratio})—are formalized in \texttt{lean/SimicHermiteHadamard.lean} using Lean~4 (\texttt{v4.37.1}) and Mathlib (\texttt{v4.37.1}) with zero \texttt{sorry}s, zero \texttt{admit}s, and zero custom axioms.
+The core results—organized into three modules under \texttt{lean/SimicHH/}—are formally verified in Lean~4 (\texttt{v4.37.1}) and Mathlib (\texttt{v4.37.1}) with zero \texttt{sorry}s, zero \texttt{admit}s, and zero custom axioms (checked via \texttt{lean/VerifyAxioms.lean}, confirming every theorem depends only on \texttt{[propext, Classical.choice, Quot.sound]}):
+\begin{itemize}
+\item \texttt{SimicHH.HermiteHadamard}: \texttt{simicN}, \texttt{hermite\_hadamard\_right}, \texttt{simic\_theorem1}, and monotonicity in~$\alpha$ (\texttt{simicN\_mono\_of\_quarter\_le}).
+\item \texttt{SimicHH.MainTheorem}: \texttt{smoothAbs\_contDiff}, \texttt{smoothAbs\_strictConvexOn}, \texttt{simic\_norm\_forced}, \texttt{simic\_alpha\_ge\_quarter}, the full iff characterization \texttt{simic\_open\_problem\_resolution}, and \texttt{simic\_unique\_optimal} (\texttt{IsLeast}).
+\item \texttt{SimicHH.PolynomialExample}: \texttt{p2\_contDiff}, \texttt{p2\_convexOn}, \texttt{p2\_ratio} ($29/154$), and \texttt{p2\_beats\_simic\_bound} ($29/154 > 18128/100000 > 1/6$).
+\end{itemize}
 
 \section{Discussion}
 Our result shows that the optimal constant in the linear endpoint--midpoint refinement of Hermite--Hadamard does \emph{not} improve when moving from arbitrary convex functions to $C^\infty$, real-analytic, or even polynomial strictly convex functions. The geometric reason is transparent from Theorem~\ref{thm:kernel}: the ratio $F_f(a,b)$ is a weighted average of $\frac{1}{4}(1-u)$ against the nonnegative measure $(1-u)w(u)\,du$, whose supremum $\frac{1}{4}$ is attained at $u=0$ (the midpoint). Smoothness cannot prevent $f''$ from concentrating arbitrarily tightly around the midpoint.

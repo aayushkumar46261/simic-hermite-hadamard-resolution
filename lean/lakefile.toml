@@ -1,6 +1,6 @@
 name = "simic-hermite-hadamard"
-version = "0.1.0"
-defaultTargets = ["SimicHermiteHadamard"]
+version = "0.2.0"
+defaultTargets = ["SimicHH"]
 
 [[require]]
 name = "mathlib"
@@ -8,4 +8,4 @@ scope = "leanprover-community"
 rev = "v4.37.1"
 
 [[lean_lib]]
-name = "SimicHermiteHadamard"
+name = "SimicHH"
