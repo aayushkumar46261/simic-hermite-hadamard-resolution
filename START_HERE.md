@@ -19,7 +19,7 @@ $$f_\varepsilon(t) = \sqrt{\left(t - \frac{a+b}{2}\right)^2 + \varepsilon^2} \qq
 4. **[docs/research_process.md](docs/research_process.md)** — How we surveyed 16 candidate open problems, verified open status across forward citations, tested hypotheses numerically, and caught subtle edge cases.
 5. **[docs/lean_explanation.md](docs/lean_explanation.md)** — How the modular formal proof in Lean 4 + Mathlib works and how to reproduce the build and axiom audit.
 6. **[docs/glossary.md](docs/glossary.md)** — Quick-reference dictionary of every symbol and term.
-7. **[paper/main.tex](paper/main.tex)** — Complete LaTeX research paper.
+7. **[paper/PAPER.md](paper/PAPER.md)** — Full readable paper (also available as **[paper/main.pdf](paper/main.pdf)**, **[paper/paper.html](paper/paper.html)**, and [`paper/main.tex`](paper/main.tex)).
 8. **[literature/candidates.md](literature/candidates.md)** — Full 16-problem survey and selection matrix.
 
 ## Reproducing the Results

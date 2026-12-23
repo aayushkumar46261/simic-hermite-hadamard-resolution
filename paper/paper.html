@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exact Resolution of an Open Question of Simić on Hermite–Hadamard Refinements</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  @page { size: letter; margin: 0.9in 0.95in; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 11pt;
+    line-height: 1.55;
+    color: #1a1a1a;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+  }
+  header { text-align: center; margin-bottom: 1.8rem; border-bottom: 1px solid #d0d0d0; padding-bottom: 1.2rem; }
+  h1 { font-size: 1.55rem; line-height: 1.25; margin: 0 0 0.6rem; font-weight: 700; }
+  .meta { font-size: 0.92rem; color: #444; }
+  .abstract {
+    background: #f7f8fa;
+    border-left: 3px solid #2b4c7e;
+    padding: 0.9rem 1.2rem;
+    margin: 1.2rem 0 1.8rem;
+    font-size: 0.96rem;
+  }
+  .abstract h2 { margin: 0 0 0.4rem; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; color: #2b4c7e; }
+  h2 { font-size: 1.2rem; margin-top: 1.6rem; border-bottom: 1px solid #e5e5e5; padding-bottom: 0.25rem; }
+  h3 { font-size: 1.05rem; margin-top: 1.15rem; }
+  .env {
+    margin: 1rem 0;
+    padding: 0.7rem 1rem;
+    border: 1px solid #dcdcdc;
+    border-radius: 4px;
+    background: #fcfcfd;
+  }
+  .env-title { font-weight: 700; }
+  .proof { margin: 0.8rem 0 1.2rem; }
+  .proof .qed { float: right; font-weight: 700; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 0.9em; background: #f2f3f5; padding: 0.1em 0.3em; border-radius: 3px; }
+  ol.refs li { margin-bottom: 0.4rem; font-size: 0.94rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Exact Resolution of an Open Question of Simić on Linear Endpoint–Midpoint Refinements of the Hermite–Hadamard Inequality</h1>
+  <div class="meta">Autonomous Mathematical Research Report &middot; December 22, 2026<br>
+  Formalized in Lean 4 + Mathlib (<code>v4.37.1</code>) &middot; Source: <code>arXiv:1611.01905</code> / <em>Kragujevac J. Math.</em> 42(3), 2018</div>
+</header>
+
+<section class="abstract">
+  <h2>Abstract</h2>
+  <p>In <em>Some refinements of Hermite–Hadamard inequality and an open problem</em> (<code>arXiv:1611.01905</code>, 2016; <em>Kragujevac Journal of Mathematics</em> 42(3), 2018, pp. 349–356), Slavko Simić proved that for every convex function $f$ on an interval $I$ and $a, b \in I$ with $a &lt; b$,
+  $$\frac{1}{b-a}\int_a^b f(t)\,dt \le \frac{1}{4}\bigl(f(a) + f(b)\bigr) + \frac{1}{2}f\!\left(\frac{a+b}{2}\right),$$
+  and posed the open question of determining the best possible constants $(\alpha^*, \beta^*)$ with $2\alpha^* + \beta^* = 1$ valid for all convex functions in $C^\infty(I)$, reporting $\alpha^* \in [0.18128, 0.25]$.</p>
+  <p>We resolve this open question completely: the unique optimal constants are $\alpha^* = \frac{1}{4}$ and $\beta^* = \frac{1}{2}$, even when the function class is restricted to strictly convex real-analytic functions or strictly convex polynomials on a single fixed non-degenerate interval $[a, b]$. The proof uses the elementary one-parameter family $f_\varepsilon(t) = \sqrt{(t-m)^2 + \varepsilon^2}$ ($\varepsilon &gt; 0$), where $m = (a+b)/2$. We also observe that Simić's test function $g(t) = \frac{4}{35}t^{7/2} - \frac{1}{12}t^4$ belongs to $C^3([0,1])\setminus C^4([0,1])$, whereas the degree-$6$ polynomial $p_2(u) = \frac{u^2}{2} - \frac{u^4}{6} + \frac{u^6}{30}$ is $C^\infty(\mathbb{R})$ and already yields the sharper lower bound $\frac{29}{154} \approx 0.18831$. Finally, we derive a unified $C^2$ integral kernel identity that characterizes equality and weakens the $C^4$ assumption of Simić's Simpson-rule theorem to $C^2$ with midpoint-nondecreasing symmetrized second derivative. The core characterization theorem and supporting lemmas are formally verified in Lean 4 with Mathlib (<code>v4.37.1</code>).</p>
+</section>
+
+<h2>1. Introduction</h2>
+<p>For a convex function $f : I \to \mathbb{R}$ on an interval $I \subseteq \mathbb{R}$ and points $a, b \in I$ with $a &lt; b$, the classical Hermite–Hadamard inequality states that
+$$f\!\left(\frac{a+b}{2}\right) \le \frac{1}{b-a}\int_a^b f(t)\,dt \le \frac{f(a)+f(b)}{2}. \tag{1}$$
+Simple linear combinations of the endpoint sum and the midpoint value provide a natural one-parameter family of refinements of $(1)$. Writing $m := \frac{a+b}{2}$ and
+$$N_f(a,b;\alpha,\beta) := \alpha\bigl(f(a)+f(b)\bigr) + \beta f(m),$$
+any universal upper bound $\frac{1}{b-a}\int_a^b f(t)\,dt \le N_f(a,b;\alpha,\beta)$ over convex functions forces the normalization $2\alpha + \beta = 1$.</p>
+
+<h2>2. Historical and Mathematical Background</h2>
+<p>The upper bound $\frac{1}{b-a}\int_a^b f(t)\,dt \le \frac{1}{4}(f(a)+f(b)) + \frac{1}{2}f(\frac{a+b}{2})$ is classically known as <em>Bullen's inequality</em> (P. S. Bullen, 1978 [1]). Slavko Simić (Mathematical Institute SANU, Belgrade, Serbia) studied these exact bounds in [2] (first circulated as <code>arXiv:1611.01905</code> in November 2016) and published in the <em>Kragujevac Journal of Mathematics</em>.</p>
+<p>A multi-database literature audit across OpenAlex, Crossref, the arXiv API, and publisher pages found:</p>
+<ul>
+  <li>In OpenAlex, the 2018 journal article (<code>W2550254735</code>) has 14 citing works through 2026, ten from J. E. Nápoles Valdés and collaborators on fractional Caputo and $(h,m)$-convex generalizations.</li>
+  <li>In Crossref, <code>10.5937/kgjmath1803349s</code> lists 8 citing references.</li>
+  <li>In [3] (<em>Symmetry</em> 12(1), 117, 2020), Simić and Bin-Mohsin noted that $p_0=q_0=\frac{1}{2}$ (i.e., $\alpha=\frac{1}{4},\beta=\frac{1}{2}$) is best possible for <em>arbitrary (non-smooth)</em> convex functions via $f(t)=|t|$ on $[-a,a]$, and introduced an integral representation equivalent (under $t=1-u$) to our kernel identity for convex $f''$ (Lemmas 1–2). They did <em>not</em> address or cite the $C^\infty$ Open Question from [2].</li>
+  <li>Neither Simić's other follow-ups [4, 5], his 2019 <em>Kragujevac J. Math.</em> paper, nor any other indexed work we located resolves the $C^\infty$ Open Question of [2].</li>
+</ul>
+
+<h2>3. Original Open Problem</h2>
+<p>For non-affine convex $f$, the upper bound $\frac{1}{b-a}\int_a^b f(t)\,dt \le N_f(a,b;\alpha,1-2\alpha)$ is equivalent to $\alpha \ge F_f(a,b)$, where
+$$F_f(a,b) := \frac{\frac{1}{b-a}\int_a^b f(t)\,dt - f(m)}{f(a)+f(b)-2f(m)}.$$</p>
+<div class="env">
+  <span class="env-title">Open Question (Simić, 2016/2018).</span>
+  <em>Find the best possible bound $N(\alpha^*, \beta^*)$ valid for all convex mappings from the class $C^\infty(I)$.</em>
+</div>
+<p>Simić noted that for $f \in C^\infty(I)$ with $f'' &gt; 0$, $\lim_{b\to a} F_f(a,b) = \frac{1}{6}$, and reported that $g(t) = \frac{4}{35}t^{7/2} - \frac{1}{12}t^4$ on $[0,1]$ gives $\alpha \approx 0.18128 &gt; \frac{1}{6}$, concluding $\alpha^* \in [0.18128, 0.25]$.</p>
+
+<h2>4. Known Results</h2>
+<ol>
+  <li><strong>Simić's Theorem 1 (Bullen's inequality, 1978):</strong> For every convex $f : I \to \mathbb{R}$ and $a &lt; b$ in $I$, $\frac{1}{b-a}\int_a^b f(t)\,dt \le N_f(a,b;\frac{1}{4},\frac{1}{2})$.</li>
+  <li><strong>Simić's Theorem 3:</strong> If $f \in C^4(I)$ has $f''$ convex ($f^{(4)} \ge 0$), then $\frac{1}{b-a}\int_a^b f(t)\,dt \le N_f(a,b;\frac{1}{6},\frac{2}{3})$. If $f''$ is concave ($f^{(4)} \le 0$), the inequality reverses.</li>
+</ol>
+
+<h2>5. Complete Mathematical Proofs</h2>
+
+<div class="env">
+  <span class="env-title">Theorem 1 (Complete Resolution).</span>
+  Fix $a &lt; b$, and set $m := \frac{a+b}{2}$ and $h := \frac{b-a}{2} &gt; 0$. For $(\alpha,\beta) \in \mathbb{R}^2$, the following are equivalent:
+  <ol>
+    <li>For every $f \in C^\infty(\mathbb{R})$ that is strictly convex on $\mathbb{R}$, $\frac{1}{b-a}\int_a^b f(t)\,dt \le \alpha(f(a)+f(b)) + \beta f(m)$.</li>
+    <li>$2\alpha + \beta = 1$ and $\alpha \ge \frac{1}{4}$.</li>
+  </ol>
+  Consequently, the unique best possible constants for all convex functions in $C^\infty(I)$ are $\alpha^* = \frac{1}{4}$ and $\beta^* = \frac{1}{2}$.
+</div>
+
+<div class="proof">
+  <strong>Proof.</strong> <em>(2) $\Rightarrow$ (1).</em> Let $f \in C^\infty(\mathbb{R})$ be strictly convex (hence convex and continuous on $[a,b]$). For any $[u,v]$ with $u &lt; v$ and $x \in [u,v]$, writing $x = \frac{v-x}{v-u}u + \frac{x-u}{v-u}v$ and applying convexity yields $f(x) \le \frac{v-x}{v-u}f(u) + \frac{x-u}{v-u}f(v)$. Integrating gives $\int_u^v f(t)\,dt \le \frac{v-u}{2}(f(u)+f(v))$. Applying this separately to $[a,m]$ and $[m,b]$, summing, and dividing by $b-a$ gives $\frac{1}{b-a}\int_a^b f(t)\,dt \le \frac{1}{4}(f(a)+f(b)) + \frac{1}{2}f(m)$. Since $\beta = 1 - 2\alpha$ and midpoint convexity gives $f(a)+f(b)-2f(m) \ge 0$, we obtain $N_f(a,b;\alpha,\beta) - N_f(a,b;\frac{1}{4},\frac{1}{2}) = (\alpha - \frac{1}{4})(f(a)+f(b)-2f(m)) \ge 0$.<br><br>
+  <em>(1) $\Rightarrow$ (2).</em> Testing $f_c(t) := c + t^2$ ($c \in \mathbb{R}$, strictly convex and $C^\infty$ since $f_c''(t) = 2 &gt; 0$) yields $(1 - (2\alpha+\beta))c \le K$ for a constant $K$ independent of $c$, forcing $2\alpha + \beta = 1$ (so $\beta = 1 - 2\alpha$). Next, for every $\varepsilon &gt; 0$, define
+  $$f_\varepsilon(t) := \sqrt{(t-m)^2 + \varepsilon^2}.$$
+  Since $(t-m)^2 + \varepsilon^2 \ge \varepsilon^2 &gt; 0$, $f_\varepsilon$ is real-analytic (hence $C^\infty$) on $\mathbb{R}$, and
+  $$f_\varepsilon'(t) = \frac{t-m}{\sqrt{(t-m)^2+\varepsilon^2}}, \qquad f_\varepsilon''(t) = \frac{\varepsilon^2}{\bigl((t-m)^2+\varepsilon^2\bigr)^{3/2}} &gt; 0,$$
+  so $f_\varepsilon$ is strictly convex on $\mathbb{R}$. Since $f_\varepsilon(t) \ge |t-m|$ pointwise,
+  $$\frac{1}{b-a}\int_a^b f_\varepsilon(t)\,dt \ge \frac{1}{b-a}\int_a^b |t-m|\,dt = \frac{h}{2}.$$
+  Evaluating $f_\varepsilon(a) = f_\varepsilon(b) = \sqrt{h^2+\varepsilon^2}$ and $f_\varepsilon(m) = \varepsilon$, condition (1) gives $\frac{h}{2} \le 2\alpha\sqrt{h^2+\varepsilon^2} + (1-2\alpha)\varepsilon$ for all $\varepsilon &gt; 0$. Letting $\varepsilon \to 0^+$ yields $\frac{h}{2} \le 2\alpha h$, hence $\alpha \ge \frac{1}{4}$. <span class="qed">∎</span>
+</div>
+
+<div class="env">
+  <span class="env-title">Proposition 1 (Polynomial Sharpness &amp; Simić's Test Function).</span>
+  (a) Simić's $g(t) = \frac{4}{35}t^{7/2} - \frac{1}{12}t^4$ is convex on $[0,1]$ ($g''(t)=t^{3/2}(1-\sqrt{t})\ge 0$) with $F_g(0,1) \approx 0.18127975$, but $g \in C^3([0,1])\setminus C^4([0,1])$ since $g^{(4)}(t) = \frac{3}{4}t^{-1/2} - 2 \to +\infty$ as $t \to 0^+$.<br>
+  (b) The even polynomials $p_n$ with $p_n(0)=p_n'(0)=0$ and $p_n''(u)=(1-u^2)^n$ satisfy $p_n \in C^\infty(\mathbb{R})$, $F_{p_1}(-1,1) = \frac{9}{50} = 0.18$, $F_{p_2}(-1,1) = \frac{29}{154} \approx 0.18831169 &gt; 0.18128$, and $\lim_{n\to\infty} F_{p_n}(-1,1) = \frac{1}{4}$.
+</div>
+
+<div class="env">
+  <span class="env-title">Theorem 2 (Unified $C^2$ Kernel Identity; cf. [3, Lemmas 1–2]).</span>
+  For $f \in C^2([a,b])$ ($a&lt;b$), set $m=\frac{a+b}{2}$, $h=\frac{b-a}{2}$, $g(u):=f(m+hu)$, and $w(u):=g''(u)+g''(-u)$ on $[0,1]$. Then:
+  $$f(a)+f(b)-2f(m) = \int_0^1 (1-u)w(u)\,du, \qquad \frac{1}{b-a}\int_a^b f(t)\,dt - f(m) = \frac{1}{4}\int_0^1 (1-u)^2 w(u)\,du,$$
+  $$N_f\!\left(a,b;\tfrac{1}{4},\tfrac{1}{2}\right) - \frac{1}{b-a}\int_a^b f(t)\,dt = \frac{1}{4}\int_0^1 u(1-u)w(u)\,du.$$
+  For convex $f \in C^2([a,b])$: equality holds in Theorem 1 iff $f'' \equiv 0$; if $w$ is nondecreasing on $[0,1]$ (no $C^4$ assumption needed), $\frac{1}{b-a}\int_a^b f(t)\,dt \le N_f(a,b;\frac{1}{6},\frac{2}{3})$; if $w$ is nonincreasing, the inequality reverses.
+</div>
+
+<h2>6. Lean 4 Formal Verification</h2>
+<p>Organized into three modules under <code>lean/SimicHH/</code> and verified with Lean 4 (<code>v4.37.1</code>) and Mathlib (<code>v4.37.1</code>) with zero <code>sorry</code>s, zero <code>admit</code>s, and zero custom axioms (<code>lean/VerifyAxioms.lean</code> confirms every headline theorem depends solely on <code>[propext, Classical.choice, Quot.sound]</code>):</p>
+<ul>
+  <li><code>SimicHH.HermiteHadamard</code>: <code>simicN</code>, <code>hermite_hadamard_right</code>, <code>simic_theorem1</code>, <code>simicN_mono_of_quarter_le</code>.</li>
+  <li><code>SimicHH.MainTheorem</code>: <code>smoothAbs_contDiff</code>, <code>smoothAbs_strictConvexOn</code>, <code>simic_norm_forced</code>, <code>simic_alpha_ge_quarter</code>, <code>simic_open_problem_resolution</code>, <code>simic_unique_optimal</code>.</li>
+  <li><code>SimicHH.PolynomialExample</code>: <code>p2_contDiff</code>, <code>p2_convexOn</code>, <code>p2_ratio</code> ($29/154$), <code>p2_beats_simic_bound</code>.</li>
+</ul>
+
+<h2>7. Discussion, Limitations &amp; Conclusion</h2>
+<p>Smoothness, real-analyticity, strict convexity, and even restriction to polynomials do not improve the optimal constant $\alpha^* = \frac{1}{4}, \beta^* = \frac{1}{2}$ in Bullen's inequality. While Simić's Open Question is genuinely documented and unaddressed in all 14 OpenAlex citing works we inspected, we do not exaggerate its depth: the proof is elementary and concise once $f_\varepsilon$ is identified, and an unindexed remark could theoretically exist outside the databases searched.</p>
+
+<h2>References</h2>
+<ol class="refs">
+  <li>P. S. Bullen, <em>Error estimates for some elementary quadrature rules</em>, Univ. Beograd. Publ. Elektrotehn. Fak. Ser. Mat. Fiz. <strong>602–633</strong> (1978), 97–103.</li>
+  <li>S. Simić, <em>Some refinements of Hermite–Hadamard inequality and an open problem</em>, <code>arXiv:1611.01905</code> (2016); Kragujevac J. Math. <strong>42</strong>(3) (2018), 349–356.</li>
+  <li>S. Simić and B. Bin-Mohsin, <em>Some improvements of the Hermite–Hadamard integral inequality</em>, Symmetry <strong>12</strong>(1) (2020), 117.</li>
+  <li>S. Simić and B. Bin-Mohsin, <em>Simpson's rule and Hermite–Hadamard inequality for non-convex functions</em>, Mathematics <strong>8</strong>(8) (2020), 1248.</li>
+  <li>S. Simić and B. Bin-Mohsin, <em>Some generalizations of the Hermite–Hadamard integral inequality</em>, J. Inequal. Appl. (2021), 72.</li>
+</ol>
+
+</body>
+</html>

@@ -4,6 +4,8 @@ A self-contained mathematical research project discovering, verifying the open s
 
 > **Slavko Simić**, *Some refinements of Hermite–Hadamard inequality and an open problem*, `arXiv:1611.01905` (2016); *Kragujevac Journal of Mathematics*, Vol. 42(3), 2018, pp. 349–356. DOI: [`10.5937/kgjmath1803349s`](https://doi.org/10.5937/kgjmath1803349s).
 
+> **Read the full paper:** **[`paper/PAPER.md`](paper/PAPER.md)** (renders directly on GitHub) · **[`paper/main.pdf`](paper/main.pdf)** (typeset PDF) · **[`paper/paper.html`](paper/paper.html)** (HTML) · [`paper/main.tex`](paper/main.tex) (LaTeX source)
+
 ---
 
 ## Main Theorem (Informal & Exact)
@@ -63,7 +65,10 @@ where $h := \frac{b-a}{2} > 0$. Testing $f_c(t) = c + t^2$ ($c \in \mathbb{R}$) 
 │       ├── MainTheorem.lean            # smoothAbs, iff characterization, IsLeast
 │       └── PolynomialExample.lean      # p2 ∈ C^∞, convex, ratio 29/154 > 0.18128
 ├── paper/
-│   └── main.tex                        # Complete LaTeX research paper
+│   ├── PAPER.md                        # Full readable paper (GitHub-rendered math)
+│   ├── main.pdf                        # Typeset PDF version
+│   ├── paper.html                      # Standalone HTML version (MathJax)
+│   └── main.tex                        # Complete LaTeX source
 ├── literature/
 │   ├── candidates.md                   # Survey of 16 underpublicized open problems
 │   └── sources/                        # Archived arXiv LaTeX sources
